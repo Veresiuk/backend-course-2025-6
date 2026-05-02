@@ -1,4 +1,6 @@
 const { program } = require('commander');
+const multer = require('multer');
+const upload = multer({ dest: 'uploads/' });
 
 program
   .requiredOption('-h, --host <host>')
@@ -21,3 +23,22 @@ let idCounter = 1;
 
 app.use(express.json());
 app.use(express.static('.'));
+
+app.post('/register', upload.single('photo'), (req, res) => {
+  const { inventory_name, description } = req.body;
+
+  if (!inventory_name) {
+    return res.status(400).send('Name required');
+  }
+
+  const item = {
+    id: idCounter++,
+    name: inventory_name,
+    description,
+    photo: req.file?.path
+  };
+
+  inventory.push(item);
+
+  res.status(201).json(item);
+});
