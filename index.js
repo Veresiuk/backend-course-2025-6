@@ -1,6 +1,7 @@
 const { program } = require('commander');
 const multer = require('multer');
 const upload = multer({ dest: 'uploads/' });
+const path = require('path');
 
 program
   .requiredOption('-h, --host <host>')
@@ -71,11 +72,24 @@ app.delete('/inventory/:id', (req, res) => {
   res.sendStatus(200);
 });
 
-const path = require('path');
-
 app.get('/inventory/:id/photo', (req, res) => {
   const item = inventory.find(i => i.id == req.params.id);
   if (!item || !item.photo) return res.status(404).send('Not found');
 
   res.sendFile(path.resolve(item.photo));
+});
+
+app.get('/search', (req, res) => {
+  const { id, includePhoto } = req.query;
+
+  const item = inventory.find(i => i.id == id);
+  if (!item) return res.status(404).send('Not found');
+
+  let result = { ...item };
+
+  if (includePhoto) {
+    result.description += ` (Photo: /inventory/${id}/photo)`;
+  }
+
+  res.json(result);
 });
