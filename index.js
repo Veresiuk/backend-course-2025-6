@@ -15,3 +15,9 @@ const app = express();
 app.listen(options.port, options.host, () => {
   console.log(`Server running at http://${options.host}:${options.port}`);
 });
+
+let inventory = [];
+let idCounter = 1;
+
+app.use(express.json());
+app.use(express.static('.'));
