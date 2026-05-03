@@ -36,7 +36,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static('.')); // Для доступу до HTML форм
 
-// 4. Підключення Swagger документації (файл swagger.yaml має бути в папці)[cite: 1]
+// 4. Підключення Swagger документації (файл swagger.yaml має бути в папці)
 try {
   const swaggerDocument = YAML.load('./swagger.yaml');
   app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
@@ -47,9 +47,9 @@ try {
 let inventory = [];
 let idCounter = 1;
 
-// --- МАРШРУТИ (WebAPI) ---[cite: 1]
+// --- МАРШРУТИ (WebAPI) ---
 
-// Реєстрація нового пристрою[cite: 1]
+// Реєстрація нового пристрою
 app.post('/register', upload.single('photo'), (req, res) => {
   const { inventory_name, description } = req.body;
 
@@ -68,19 +68,19 @@ app.post('/register', upload.single('photo'), (req, res) => {
   res.status(201).json(item);
 });
 
-// Отримання списку всіх речей[cite: 1]
+// Отримання списку всіх речей
 app.get('/inventory', (req, res) => {
   res.json(inventory);
 });
 
-// Отримання конкретної речі[cite: 1]
+// Отримання конкретної речі
 app.get('/inventory/:id', (req, res) => {
   const item = inventory.find(i => i.id == req.params.id);
   if (!item) return res.status(404).send('Not found');
   res.json(item);
 });
 
-// Оновлення імені або опису (приймає JSON)[cite: 1]
+// Оновлення імені або опису (приймає JSON)
 app.put('/inventory/:id', (req, res) => {
   const item = inventory.find(i => i.id == req.params.id);
   if (!item) return res.status(404).send('Not found');
@@ -91,45 +91,47 @@ app.put('/inventory/:id', (req, res) => {
   res.json(item);
 });
 
-// Отримання фото (з виправленим заголовком для браузера)[cite: 1]
+// Отримання фото (з виправленим заголовком для браузера)
 app.get('/inventory/:id/photo', (req, res) => {
   const item = inventory.find(i => i.id == req.params.id);
   if (!item || !item.photo) return res.status(404).send('Not found');
 
-  res.setHeader('Content-Type', 'image/jpeg'); // Щоб фото відкривалося, а не качалося[cite: 1]
+  res.setHeader('Content-Type', 'image/jpeg'); // Щоб фото відкривалося, а не качалося
   res.sendFile(path.resolve(item.photo));
 });
 
-// Видалення речі[cite: 1]
+// Видалення речі
 app.delete('/inventory/:id', (req, res) => {
   const index = inventory.findIndex(i => i.id == req.params.id);
   if (index === -1) return res.status(404).send('Not found');
 
   const item = inventory[index];
   if (item.photo && fs.existsSync(item.photo)) {
-    fs.unlinkSync(item.photo); // Видаляємо файл з кешу[cite: 1]
+    fs.unlinkSync(item.photo); // Видаляємо файл з кешу
   }
 
   inventory.splice(index, 1);
   res.sendStatus(200);
 });
 
-// Пошук пристрою (через POST x-www-form-urlencoded)[cite: 1]
-app.post('/search', (req, res) => {
-  const { id, has_photo } = req.body;
-  const item = inventory.find(i => i.id == id);
+// Пошук пристрою (через POST x-www-form-urlencoded)
+app.get('/search', (req, res) => {
+  const { id, includePhoto } = req.query;
 
+  const item = inventory.find(i => i.id == id);
   if (!item) return res.status(404).send('Not found');
 
   let result = { ...item };
-  if (has_photo === 'on' || has_photo === 'true') {
+
+  if (includePhoto === 'on') {
     result.photo_url = `http://${options.host}:${options.port}/inventory/${id}/photo`;
+    result.description += ` (Фото: /inventory/${id}/photo)`; 
   }
 
   res.json(result);
 });
 
-// Обробка непідтримуваних методів[cite: 1]
+// Обробка непідтримуваних методів
 app.all('/inventory', (req, res) => {
   if (req.method !== 'GET') res.status(405).send('Method not allowed');
 });

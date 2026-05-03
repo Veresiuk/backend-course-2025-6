@@ -1,0 +1,141 @@
+openapi: 3.0.0
+info:
+  title: Inventory Service API
+  version: 1.0.0
+  description: АПІ для реєстрації, пошуку та управління інвентарем (Лабораторна робота №6)
+
+servers:
+  - url: http://localhost:3000
+    description: Локальний сервер
+
+paths:
+  /register:
+    post:
+      summary: Реєстрація нового пристрою
+      description: Додає новий пристрій до системи разом із завантаженням фото.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                inventory_name:
+                  type: string
+                  description: Назва пристрою (обов'язково)
+                description:
+                  type: string
+                  description: Опис пристрою
+                photo:
+                  type: string
+                  format: binary
+                  description: Файл зображення
+      responses:
+        '201':
+          description: Пристрій успішно створено
+        '400':
+          description: Некоректні дані (відсутнє ім'я)
+
+  /inventory:
+    get:
+      summary: Отримати список усіх речей
+      description: Повертає повний масив об'єктів з пам'яті сервера.
+      responses:
+        '200':
+          description: Масив об'єктів інвентарю
+
+  /inventory/{id}:
+    get:
+      summary: Отримати конкретну річ за ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Дані про пристрій
+        '404':
+          description: Пристрій не знайдено
+    
+    put:
+      summary: Оновити ім'я або опис
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+      responses:
+        '200':
+          description: Дані оновлено
+        '404':
+          description: Не знайдено
+
+    delete:
+      summary: Видалити річ
+      description: Видаляє запис та файл фото з кешу.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Видалено успішно
+        '404':
+          description: Не знайдено
+
+  /inventory/{id}/photo:
+    get:
+      summary: Отримати фото пристрою
+      description: Повертає файл зображення безпосередньо для відображення в браузері.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Фото відсутнє
+
+  /search:
+    get:
+      summary: Пошук пристрою (для SearchForm.html)
+      description: Пошук за ID з можливістю включення посилання на фото в опис.
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: includePhoto
+          in: query
+          description: Встановіть 'on', щоб отримати посилання на фото
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Результат пошуку
+        '404':
+          description: Не знайдено
